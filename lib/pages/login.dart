@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'colors.dart';
 import 'profile.dart';
+import 'register.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -9,50 +12,287 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final namaKasirController = TextEditingController();
-  final kodeKasirController = TextEditingController();
+  //** Instruksi Poin 2 GlobalKey<formState> */
+  //** TextEditing Controller untuk filed Email dan Password */
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+
+  bool _obscurePassword = true;
+
+  //** Instruksi Poin 4 */
+  //******************* */
+
+  //** Validasi Email */
+  //** Field Email tidak boleh kosong */
+  String? _validateEmail(String? value) {
+    final email = value?.trim() ?? '';
+
+    if (email.isEmpty) {
+      return 'Email tidak boleh kosong';
+    }
+
+    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    if (!emailRegex.hasMatch(email)) {
+      return 'Format email tidak valid';
+    }
+    
+    return null;
+  }
+
+  //** Validasi Password */
+  //** Field Password tidak boleh kosong dan */
+  //** minimal memiliki panjang 6 karakter */
+  String? _validatePassword(String? value) {
+    final password = value ?? '';
+    
+    if (password.isEmpty) {
+      return 'Password tidak boleh kosong';
+    }
+
+    if (password.length < 6) {
+      return 'Password harus memiliki minimal 6 karakter';
+    }
+
+    final passwordRegex = RegExp(r'^(?=.*[A-Z])(?=.*\d).+$');
+    if (!passwordRegex.hasMatch(password)) {
+      return 'Gunakan minimal 1 huruf besar dan 1 angka';
+    }
+
+    return null;
+  }
+
+void _submit() async {
+    //** Instruksi Poin 5 */
+    //******************* */
+
+    //** Memvalidasi form menggunakan kode: */
+    //** if (_formKey.currentState!.validate()) {} */
+    if (_formKey.currentState!.validate()) {
+      final emailInput = _emailController.text.trim();
+//    final passwordInput = _passwordController.text.trim();
+//      final passwordInput = 'Yosef Darma Rista - ARN181-22191'; 
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Login berhasil untuk $emailInput')),
+      );
+      
+      //** Navigasi ke halaman profil */
+      await Navigator.push(
+              context, 
+              MaterialPageRoute(builder: (_) => ProfilePage(
+                  emailPengguna: emailInput,
+//                  password: passwordInput,
+                ),
+              ),
+      );
+      _emailController.clear();
+      _passwordController.clear();
+    }
+  }
 
   @override
   void dispose() {
-    namaKasirController.dispose();
-    kodeKasirController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    return Form(
+      key: _formKey,
+      child: Scaffold(
+        appBar: AppBar(),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Text(
+              'Selamat Datang',
+              textAlign: TextAlign.left,
+              style: GoogleFonts.poppins(
+                color: AppColors.blueColor,
+                fontWeight: FontWeight.w600,
+                fontSize: 24,
+              ),
+            ),
+
+            Text(
+              'Hi, Silahkan masuk untuk melanjutkan',
+              textAlign: TextAlign.left,
+              style: GoogleFonts.poppins(
+                color: AppColors.blackColor,
+                fontSize: 11,
+              ),
+            ),
+            Image.network(
+              'https://png.pngtree.com/png-vector/20220419/ourmid/pngtree-cyber-security-concept-in-3d-isometric-outline-design-user-uses-secure-png-image_4549350.png',
+              width: 213,
+              height: 165,
+              fit: BoxFit.contain,
+            ),
+
+            //** Instruksi Poin 3 */
+            //*********************/
+
+            //** dekorasi pada TextFormField menggunakan InputDecoration */
+            //** (menambahkan label, border outline, dan ikon yang sesuai). */
+            TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autofillHints: const[AutofillHints.email],
+              decoration: const InputDecoration(
+                hintText: 'nama@contoh.com',
+                labelText: 'Email',
+                prefixIcon: Icon(Icons.email_outlined),
+                border: OutlineInputBorder(
+                ),
+              ),
+              validator: _validateEmail,
+            ),
+            const SizedBox(height: 16),
+
+            TextFormField(
+              controller: _passwordController,
+              obscureText: _obscurePassword,
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.password],
+              decoration: InputDecoration(
+                hintText: 'Minimal 6 karakter',
+                labelText: 'Password',
+                prefixIcon: const Icon(Icons.lock_outlined),
+                border: const OutlineInputBorder(
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _obscurePassword = !_obscurePassword;
+                    });
+                  },
+                ),
+              ),
+              validator: _validatePassword,
+            ),
+
+            //** Navigasi Tulisan "Lupa Password?" */
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const HalamanLupaPassword(),
+                    ),
+                  );
+                },
+                child: Text(
+                  'Lupa Password?',
+                  style: GoogleFonts.poppins(
+                      color: AppColors.blackColor, 
+                      fontSize: 12,    
+                  ),                
+                  ),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            //* Instruksi Poin 5 */
+            //********************/
+            
+            //* Tombol ElevatedButton "Masuk" */
+            ElevatedButton(
+              onPressed: _submit,
+              child: const Text('Masuk')
+            ),
+ 
+            //** Navigasi Tulisan "Belum Punya akun? + Daftar" */
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Belum punya akun?',
+                  style: GoogleFonts.poppins(
+                      color: AppColors.blackColor, 
+                      fontSize: 12,                
+                  ),                            
+                ),
+                TextButton(
+                  onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const RegisterPage(),
+                    ),
+                  );
+                  },
+                child: Text(
+                  'Daftar',
+                  style: GoogleFonts.poppins(
+                      color: AppColors.blueColor, 
+                      fontSize: 12, 
+                      fontWeight: FontWeight.bold,                        
+                  ),                 
+                ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    )
+    );
+  }
+}
+
+class HalamanLupaPassword extends StatelessWidget {
+  const HalamanLupaPassword({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Login Kasir'), centerTitle: true,),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+      appBar: AppBar(
+        title: Text(
+          'Lupa Password',
+          style: GoogleFonts.poppins(
+            color: AppColors.blueColor, 
+            fontSize: 12, 
+            fontWeight: FontWeight.bold,                        
+          ),
+        ),
+        centerTitle: false,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
           children: [
-            TextField(
-              controller: namaKasirController,
-              decoration: InputDecoration(hintText: 'Masukkan Nama Kasir')),
-            TextField(
-              controller: kodeKasirController,
-              decoration: InputDecoration(hintText: 'Masukkan Kode Kasir'),
-              obscureText: true,
+            const Text(
+              'Masukkan email Anda untuk menerima tautan reset password.',
+              style: TextStyle(fontSize: 16.0),
             ),
+            const SizedBox(height: 16.0),
+            TextFormField(
+              decoration: const InputDecoration(
+                labelText: 'Email Terdaftar',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 20.0),
             ElevatedButton(
-              onPressed: () async {
-                String namaInput = namaKasirController.text;
-                String kodeInput = kodeKasirController.text;
-
-                await Navigator.push(
-                  context, 
-                  MaterialPageRoute(builder: (_) => ProfilePage(
-                    namaKasir: namaInput, 
-                    kodeKasir: kodeInput,
-                  )),
-                );
-                namaKasirController.clear();
-                kodeKasirController.clear();
-            }, 
-            child: Text('Masuk')),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text('Kirim Permintaan'),
+            ),
           ],
         ),
       ),
