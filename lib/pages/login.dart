@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'colors.dart';
+import '../main.dart';
+import 'home.dart';
+import 'catalog.dart';
+import 'history.dart';
 import 'profile.dart';
 import 'register.dart';
+import 'cart.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -12,90 +17,64 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  //** Instruksi Poin 2 GlobalKey<formState> */
-  //** TextEditing Controller untuk filed Email dan Password */
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
   bool _obscurePassword = true;
-
-  //** Instruksi Poin 4 */
-  //******************* */
-
-  //** Validasi Email */
-  //** Field Email tidak boleh kosong */
-  String? _validateEmail(String? value) {
-    final email = value?.trim() ?? '';
-
-    if (email.isEmpty) {
-      return 'Email tidak boleh kosong';
-    }
-
-    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
-    if (!emailRegex.hasMatch(email)) {
-      return 'Format email tidak valid';
-    }
-    
-    return null;
-  }
-
-  //** Validasi Password */
-  //** Field Password tidak boleh kosong dan */
-  //** minimal memiliki panjang 6 karakter */
-  String? _validatePassword(String? value) {
-    final password = value ?? '';
-    
-    if (password.isEmpty) {
-      return 'Password tidak boleh kosong';
-    }
-
-    if (password.length < 6) {
-      return 'Password harus memiliki minimal 6 karakter';
-    }
-
-    final passwordRegex = RegExp(r'^(?=.*[A-Z])(?=.*\d).+$');
-    if (!passwordRegex.hasMatch(password)) {
-      return 'Gunakan minimal 1 huruf besar dan 1 angka';
-    }
-
-    return null;
-  }
-
-void _submit() async {
-    //** Instruksi Poin 5 */
-    //******************* */
-
-    //** Memvalidasi form menggunakan kode: */
-    //** if (_formKey.currentState!.validate()) {} */
-    if (_formKey.currentState!.validate()) {
-      final emailInput = _emailController.text.trim();
-//    final passwordInput = _passwordController.text.trim();
-//      final passwordInput = 'Yosef Darma Rista - ARN181-22191'; 
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Login berhasil untuk $emailInput')),
-      );
-      
-      //** Navigasi ke halaman profil */
-      await Navigator.push(
-              context, 
-              MaterialPageRoute(builder: (_) => ProfilePage(
-                  emailPengguna: emailInput,
-//                  password: passwordInput,
-                ),
-              ),
-      );
-      _emailController.clear();
-      _passwordController.clear();
-    }
-  }
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  String? _validateEmail(String? value) {
+    final email = value?.trim() ?? '';
+    if (email.isEmpty) {
+      return 'Email tidak boleh kosong';
+    }
+    final emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
+    if (!emailRegex.hasMatch(email)) {
+      return 'Format email tidak valid';
+    }   
+    return null;
+  }
+
+  String? _validatePassword(String? value) {
+    final password = value ?? '';
+    
+    if (password.isEmpty) {
+      return 'Password tidak boleh kosong';
+    }
+    if (password.length < 6) {
+      return 'Password harus memiliki minimal 6 karakter';
+    }
+    final passwordRegex = RegExp(r'^(?=.*[A-Z])(?=.*\d).+$');
+    if (!passwordRegex.hasMatch(password)) {
+      return 'Gunakan minimal 1 huruf besar dan 1 angka';
+    }
+    return null;
+  }
+
+  void _submit() async {
+    if (_formKey.currentState!.validate()) {
+      final emailInput = _emailController.text.trim();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Login berhasil untuk $emailInput')),
+      );
+      
+      //** Navigasi ke Halaman Shell (4 Tab) Utama */
+      //** Pada Tugas Sesi 5, Halaman Shell (4 Tab) di tulis di profile.dart */
+      Navigator.pushReplacement(
+        context, 
+        MaterialPageRoute(
+          builder: (context) => MainShellPage(userEmail: emailInput),
+        ),
+      );
+      _emailController.clear();
+      _passwordController.clear();
+    }
   }
 
   @override
@@ -135,11 +114,6 @@ void _submit() async {
               fit: BoxFit.contain,
             ),
 
-            //** Instruksi Poin 3 */
-            //*********************/
-
-            //** dekorasi pada TextFormField menggunakan InputDecoration */
-            //** (menambahkan label, border outline, dan ikon yang sesuai). */
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
@@ -204,9 +178,6 @@ void _submit() async {
             ),
 
             const SizedBox(height: 16),
-
-            //* Instruksi Poin 5 */
-            //********************/
             
             //* Tombol ElevatedButton "Masuk" */
             ElevatedButton(
@@ -253,6 +224,8 @@ void _submit() async {
   }
 }
 
+//** Halaman Lupa Password */
+
 class HalamanLupaPassword extends StatelessWidget {
   const HalamanLupaPassword({super.key});
 
@@ -295,6 +268,98 @@ class HalamanLupaPassword extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+//** Halaman Shell (4 Tab) Utama                                        */
+//** Pada Tugas Sesi 5, Halaman Shell (4 Tab) di tulis di profile.dart  */
+//** Pada Sesi 6 ini Penulisan lebih distrukturkan, dipindahkan ke login.dart */
+
+class MainShellPage extends StatefulWidget {
+  final String userEmail;
+
+  const MainShellPage({
+    super.key,
+    required this.userEmail,
+  });
+
+  @override
+  State<MainShellPage> createState() => _MainShellPageState();
+}
+
+class _MainShellPageState extends State<MainShellPage> {
+  int _currentIndex = 0;
+
+  void _pindahKeTab(int index) {
+    setState(() {
+      _currentIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      HomePage(
+        userEmail: widget.userEmail,
+        onSelectTab: _pindahKeTab,
+      ),
+      const CatalogPage(),
+      const HistoryPage(),
+      ProfilePage(userEmail: widget.userEmail),
+    ];
+
+    return Scaffold(
+      body: IndexedStack(
+        index: _currentIndex,
+        children: pages,
+      ),
+      floatingActionButton: ListenableBuilder(
+        listenable: PosStore.instance,
+        builder: (context, _) {
+          final count = PosStore.instance.totalItemCount;
+          return FloatingActionButton(
+            tooltip: 'Keranjang Belanja',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const CartPage()),
+              );
+            },
+            child: Badge(
+              isLabelVisible: count > 0,
+              label: Text(
+                '$count',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              child: const Icon(Icons.shopping_cart),
+            ),
+          );
+        },
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        type: BottomNavigationBarType.fixed,
+        onTap: _pindahKeTab,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.grid_view),
+            label: 'Catalog',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.history),
+            label: 'History',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+        ],
       ),
     );
   }

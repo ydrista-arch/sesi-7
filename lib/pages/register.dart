@@ -47,7 +47,7 @@ class _RegisterPageState extends State<RegisterPage> {
           style: GoogleFonts.poppins(
               color: AppColors.blueColor,
               fontWeight: FontWeight.w600,
-              fontSize: 12,
+              fontSize: 14,
             ),         
           ),
         centerTitle: false,

@@ -2,91 +2,96 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'colors.dart';
 import 'login.dart';
+import '../main.dart';
 
-class ProfilePage extends StatefulWidget {
-  final String emailPengguna;
-  const ProfilePage({super.key, required this.emailPengguna});
+class ProfilePage extends StatelessWidget {
+  final String userEmail;
+  const ProfilePage({super.key, required this.userEmail});
 
-@override
-  State<ProfilePage> createState() => _ProfilePageState();
-}
+//* Tidak diperlukan lagi
+//* Navigasi Halaman Shell (4 Tab) Utama dipindahkan ke login.dart
+//* -------------------------------------------------------------- 
 
-class _ProfilePageState extends State<ProfilePage> {
-  int _selectedNavIndex = 3;
-
-  void _onNavTapped(int index) {
-    setState(() {
-      _selectedNavIndex = index;
-    });
-  }
-
-  void _keluarKeLogin() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const LoginPage(),
-      ),
-    );
-  }
-
-@override
-  Widget build(BuildContext context) {
-    //* 4 tab utama untuk 4 ikon di bagian bawah layar */
-    final List<Widget> tabHalaman = [
-      const _HalamanTab(judul: 'Beranda'),
-      const _HalamanTab(judul: 'Kasir'),
-      const _HalamanTab(judul: 'Riwayat'),
-      _KontenUtamaProfil(
-        emailPengguna: widget.emailPengguna,
-        onKeluar: _keluarKeLogin,
-      ),
-    ];
-
-    return Scaffold(
-      body: IndexedStack(
-        index: _selectedNavIndex,
-        children: tabHalaman,
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: AppColors.whiteColor,
-        currentIndex: _selectedNavIndex,
-        onTap: _onNavTapped,
-        type: BottomNavigationBarType.fixed,
-        items: const [ 
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Beranda',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.money),
-            label: 'Kasir',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.history),
-            label: 'Riwayat',
-          ),
-         BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Profil',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _KontenUtamaProfil extends StatelessWidget {
-  final String emailPengguna;
-  final VoidCallback onKeluar;
-
-  const _KontenUtamaProfil({
-    required this.emailPengguna,
-    required this.onKeluar,
-  });
+//@override
+//  State<ProfilePage> createState() => _ProfilePageState();
+//}
+//
+//class _ProfilePageState extends State<ProfilePage> {
+//  int _selectedNavIndex = 3;
+//
+//  void _onNavTapped(int index) {
+//    setState(() {
+//      _selectedNavIndex = index;
+//    });
+//  }
+//
+//  void _keluarKeLogin() {
+//    Navigator.pushReplacement(
+//      context,
+//      MaterialPageRoute(
+//        builder: (context) => const LoginPage(),
+//      ),
+//    );
+//  }
+//
+//@override
+//  Widget build(BuildContext context) {
+//    //* 4 tab utama untuk 4 ikon di bagian bawah layar */
+//    final List<Widget> tabHalaman = [
+//      const _HalamanTab(judul: 'Beranda'),
+//      const _HalamanTab(judul: 'Kasir'),
+//      const _HalamanTab(judul: 'Riwayat'),
+//      _KontenUtamaProfil(
+//        userEmail: widget.userEmail,
+//        onKeluar: _keluarKeLogin,
+//      ),
+//    ];
+//
+//    return Scaffold(
+//      body: IndexedStack(
+//        index: _selectedNavIndex,
+//        children: tabHalaman,
+//      ),
+//      bottomNavigationBar: BottomNavigationBar(
+//        backgroundColor: AppColors.whiteColor,
+//        currentIndex: _selectedNavIndex,
+//        onTap: _onNavTapped,
+//        type: BottomNavigationBarType.fixed,
+//        items: const [ 
+//          BottomNavigationBarItem(
+//            icon: Icon(Icons.home),
+//            label: 'Beranda',
+//          ),
+//          BottomNavigationBarItem(
+//            icon: Icon(Icons.money),
+//            label: 'Kasir',
+//          ),
+//          BottomNavigationBarItem(
+//            icon: Icon(Icons.history),
+//            label: 'Riwayat',
+//          ),
+//         BottomNavigationBarItem(
+//            icon: Icon(Icons.person),
+//            label: 'Profil',
+//          ),
+//        ],
+//      ),
+//    );
+//  }
+//}
+//
+//class _KontenUtamaProfil extends StatelessWidget {
+//  final String emailPengguna;
+//  final VoidCallback onKeluar;
+//
+//  const _KontenUtamaProfil({
+//    required this.emailPengguna,
+//    required this.onKeluar,
+//  });
 
   @override
   Widget build(BuildContext context) {
-    //** 5 menu dalam 1 kolom x 5 baris */
+    //** 5 menu dalam 1 kolom
     final List<_MenuProfil> daftarMenu = [
       _MenuProfil(
         judul: 'Ubah Profil',
@@ -151,7 +156,7 @@ class _KontenUtamaProfil extends StatelessWidget {
               ),
             ),
             Text(
-              'Masuk sebagai: $emailPengguna',
+              'Masuk sebagai: $userEmail',
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 16,
@@ -160,7 +165,7 @@ class _KontenUtamaProfil extends StatelessWidget {
             ),
             const SizedBox(height: 16.0),
 
-            // 5 buah menu dalam 1 kolom x 5 baris
+            //* List 5 buah menu dalam 1 kolom */
             ListView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -191,12 +196,21 @@ class _KontenUtamaProfil extends StatelessWidget {
 
             const SizedBox(height: 12.0),
 
-            // Tombol keluar menuju halaman login
+            //* Tombol keluar menuju halaman login
             OutlinedButton.icon(
-              onPressed: onKeluar,
+              onPressed: () {
+                PosStore.instance.clearCart();
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginPage()),
+                  (route) => false,
+                );
+              },               
+//                onKeluar();
+//              },
               icon: Icon(Icons.logout, color: AppColors.redColor),
               label: Text(
-                'Keluar',
+                'Keluar ke Halaman Login',
                 style: TextStyle(color: AppColors.redColor),
               ),
             ),
@@ -247,31 +261,35 @@ class _HalamanTujuanMenu extends StatelessWidget {
   }
 }
 
-class _HalamanTab extends StatelessWidget {
-  final String judul;
-
-  const _HalamanTab({required this.judul});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(
-        judul,
-        style: GoogleFonts.poppins(
-              color: AppColors.blueColor,
-              fontWeight: FontWeight.w600,                 
-              fontSize: 14,               
-              ),       
-        ),
-      ),
-      body: Center(
-        child: Text(
-          'Selamat Datang di Halaman $judul',
-          style: const TextStyle(fontSize: 20),
-        ),       
-      ),
-    );
-  }
-}
+//* Tidak diperlukan lagi
+//* Navigasi Halaman Shell (4 Tab) Utama dipindahkan ke login.dart
+//* -------------------------------------------------------------- 
+//
+//class _HalamanTab extends StatelessWidget {
+//  final String judul;
+//
+//  const _HalamanTab({required this.judul});
+//
+//  @override
+//  Widget build(BuildContext context) {
+//    return Scaffold(
+//      appBar: AppBar(title: Text(
+//        judul,
+//        style: GoogleFonts.poppins(
+//              color: AppColors.blueColor,
+//              fontWeight: FontWeight.w600,                 
+//              fontSize: 14,               
+//              ),       
+//        ),
+//      ),
+//      body: Center(
+//        child: Text(
+//          'Selamat Datang di Halaman $judul',
+//          style: const TextStyle(fontSize: 20),
+//        ),       
+//      ),
+//    );
+//  }
+//}
   
 
