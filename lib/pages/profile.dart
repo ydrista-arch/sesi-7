@@ -1,93 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'login.dart';
+import '../providers/cart_provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'colors.dart';
-import 'login.dart';
-import '../main.dart';
 
 class ProfilePage extends StatelessWidget {
   final String userEmail;
   const ProfilePage({super.key, required this.userEmail});
-
-//* Tidak diperlukan lagi
-//* Navigasi Halaman Shell (4 Tab) Utama dipindahkan ke login.dart
-//* -------------------------------------------------------------- 
-
-//@override
-//  State<ProfilePage> createState() => _ProfilePageState();
-//}
-//
-//class _ProfilePageState extends State<ProfilePage> {
-//  int _selectedNavIndex = 3;
-//
-//  void _onNavTapped(int index) {
-//    setState(() {
-//      _selectedNavIndex = index;
-//    });
-//  }
-//
-//  void _keluarKeLogin() {
-//    Navigator.pushReplacement(
-//      context,
-//      MaterialPageRoute(
-//        builder: (context) => const LoginPage(),
-//      ),
-//    );
-//  }
-//
-//@override
-//  Widget build(BuildContext context) {
-//    //* 4 tab utama untuk 4 ikon di bagian bawah layar */
-//    final List<Widget> tabHalaman = [
-//      const _HalamanTab(judul: 'Beranda'),
-//      const _HalamanTab(judul: 'Kasir'),
-//      const _HalamanTab(judul: 'Riwayat'),
-//      _KontenUtamaProfil(
-//        userEmail: widget.userEmail,
-//        onKeluar: _keluarKeLogin,
-//      ),
-//    ];
-//
-//    return Scaffold(
-//      body: IndexedStack(
-//        index: _selectedNavIndex,
-//        children: tabHalaman,
-//      ),
-//      bottomNavigationBar: BottomNavigationBar(
-//        backgroundColor: AppColors.whiteColor,
-//        currentIndex: _selectedNavIndex,
-//        onTap: _onNavTapped,
-//        type: BottomNavigationBarType.fixed,
-//        items: const [ 
-//          BottomNavigationBarItem(
-//            icon: Icon(Icons.home),
-//            label: 'Beranda',
-//          ),
-//          BottomNavigationBarItem(
-//            icon: Icon(Icons.money),
-//            label: 'Kasir',
-//          ),
-//          BottomNavigationBarItem(
-//            icon: Icon(Icons.history),
-//            label: 'Riwayat',
-//          ),
-//         BottomNavigationBarItem(
-//            icon: Icon(Icons.person),
-//            label: 'Profil',
-//          ),
-//        ],
-//      ),
-//    );
-//  }
-//}
-//
-//class _KontenUtamaProfil extends StatelessWidget {
-//  final String emailPengguna;
-//  final VoidCallback onKeluar;
-//
-//  const _KontenUtamaProfil({
-//    required this.emailPengguna,
-//    required this.onKeluar,
-//  });
 
   @override
   Widget build(BuildContext context) {
@@ -199,15 +119,13 @@ class ProfilePage extends StatelessWidget {
             //* Tombol keluar menuju halaman login
             OutlinedButton.icon(
               onPressed: () {
-                PosStore.instance.clearCart();
+                context.read<CartProvider>().clearCart();
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(builder: (context) => const LoginPage()),
                   (route) => false,
                 );
               },               
-//                onKeluar();
-//              },
               icon: Icon(Icons.logout, color: AppColors.redColor),
               label: Text(
                 'Keluar ke Halaman Login',
@@ -260,36 +178,3 @@ class _HalamanTujuanMenu extends StatelessWidget {
     );
   }
 }
-
-//* Tidak diperlukan lagi
-//* Navigasi Halaman Shell (4 Tab) Utama dipindahkan ke login.dart
-//* -------------------------------------------------------------- 
-//
-//class _HalamanTab extends StatelessWidget {
-//  final String judul;
-//
-//  const _HalamanTab({required this.judul});
-//
-//  @override
-//  Widget build(BuildContext context) {
-//    return Scaffold(
-//      appBar: AppBar(title: Text(
-//        judul,
-//        style: GoogleFonts.poppins(
-//              color: AppColors.blueColor,
-//              fontWeight: FontWeight.w600,                 
-//              fontSize: 14,               
-//              ),       
-//        ),
-//      ),
-//      body: Center(
-//        child: Text(
-//          'Selamat Datang di Halaman $judul',
-//          style: const TextStyle(fontSize: 20),
-//        ),       
-//      ),
-//    );
-//  }
-//}
-  
-

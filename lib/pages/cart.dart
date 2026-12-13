@@ -1,18 +1,13 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'colors.dart';
-import '../main.dart';
-
-//** ------------------------------------------------------------------------ */
-//** Instruksi Sesi 6 Poin 5:                                                 */
-//**        Buat halaman pages/cart yang mereplikasi layout keranjang belanja */
-//**        menampilakn daftar pesanan, tombol +/-, serta panel total tagihan */
-//** -------------------------------------------------------------------------*/
+import 'package:google_fonts/google_fonts.dart';
+import '../models/cart_item.dart';
+import '../providers/cart_provider.dart';
 
 class CartPage extends StatelessWidget {
   const CartPage({super.key});
 
-  //** Menampilkan dialog untuk mengedit catatan khusus item di keranjang */
   Future<void> _showNoteDialog(BuildContext context, CartItem item) async {
     final controller = TextEditingController(text: item.note);
 
@@ -36,7 +31,9 @@ class CartPage extends StatelessWidget {
             ),
             FilledButton(
               onPressed: () {
-                PosStore.instance.updateNote(item.product.id, controller.text);
+                context
+                    .read<CartProvider>()
+                    .updateNote(item.product.id, controller.text);
                 Navigator.pop(dialogContext);
               },
               child: const Text('Simpan'),
@@ -47,14 +44,14 @@ class CartPage extends StatelessWidget {
     );
   }
 
-   Future<void> _showDiscountDialog(BuildContext context) async {
-    final store = PosStore.instance;
-    bool isPercent = store.discountIsPercent;
+  Future<void> _showDiscountDialog(
+    BuildContext context,
+    CartProvider provider,
+  ) async {
+    bool isPercent = provider.discountIsPercent;
     final controller = TextEditingController(
-      text: store.discountInput > 0
-          ? (isPercent
-              ? store.discountInput.toStringAsFixed(0)
-              : store.discountInput.toStringAsFixed(0))
+      text: provider.discountInput > 0
+          ? provider.discountInput.toStringAsFixed(0)
           : '',
     );
 
@@ -81,9 +78,7 @@ class CartPage extends StatelessWidget {
                     ],
                     selected: {isPercent},
                     onSelectionChanged: (selection) {
-                      setDialogState(() {
-                        isPercent = selection.first;
-                      });
+                      setDialogState(() => isPercent = selection.first);
                     },
                   ),
                   const SizedBox(height: 12),
@@ -95,7 +90,7 @@ class CartPage extends StatelessWidget {
                       labelText: isPercent
                           ? 'Persentase Diskon (0 - 100%)'
                           : 'Nominal Diskon (Rp)',
-                      prefixText: isPercent ? null : 'Rp ',
+                      prefixText: isPercent ? null : 'Rp. ',
                       suffixText: isPercent ? '%' : null,
                       border: const OutlineInputBorder(),
                     ),
@@ -109,11 +104,10 @@ class CartPage extends StatelessWidget {
                 ),
                 FilledButton(
                   onPressed: () {
-                    final parsed = double.tryParse(
-                          controller.text.replaceAll(',', '.'),
-                        ) ??
-                        0;
-                    store.setDiscount(
+                    final parsed =
+                        double.tryParse(controller.text.replaceAll(',', '.')) ??
+                            0;
+                    provider.setDiscount(
                       isPercent: isPercent,
                       value: isPercent ? parsed.clamp(0, 100).toDouble() : parsed,
                     );
@@ -129,10 +123,11 @@ class CartPage extends StatelessWidget {
     );
   }
 
-  //** Menampilkan dialog untuk proses checkout dan pembayaran */
-  Future<void> _showCheckoutDialog(BuildContext context) async {
-    final store = PosStore.instance;
-    final totalBayar = store.estimatedTotal;
+  Future<void> _showCheckoutDialog(
+    BuildContext context,
+    CartProvider provider,
+  ) async {
+    final totalBayar = provider.totalAmount;
     final uangController = TextEditingController(text: totalBayar.toString());
 
     await showDialog<void>(
@@ -157,21 +152,21 @@ class CartPage extends StatelessWidget {
                   const Text('Jumlah yang harus dibayar:'),
                   const SizedBox(height: 4),
                   Text(
-                    formatRupiah(totalBayar),
+                    formatRupiah(totalBayar, withCommaDash: true),
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: Colors.teal,
+                      color: Colors.blue,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   TextField(
                     controller: uangController,
                     keyboardType: TextInputType.number,
                     onChanged: (_) => setDialogState(() {}),
                     decoration: const InputDecoration(
-                      labelText: 'Uang Diterima (Rp)',
-                      prefixText: 'Rp ',
+                      labelText: 'Uang Diterima',
+                      prefixText: 'Rp. ',
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -184,7 +179,7 @@ class CartPage extends StatelessWidget {
                         style: TextStyle(fontWeight: FontWeight.w600),
                       ),
                       Text(
-                        formatRupiah(kembalian),
+                        formatRupiah(kembalian, withCommaDash: true),
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -214,7 +209,7 @@ class CartPage extends StatelessWidget {
                 FilledButton(
                   onPressed: uangDiterima >= totalBayar
                       ? () {
-                          store.saveTransaction('Selesai');
+                          provider.saveTransaction('Selesai');
                           Navigator.pop(dialogContext);
                           Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -234,50 +229,39 @@ class CartPage extends StatelessWidget {
         );
       },
     );
-  } 
+  }
 
   @override
   Widget build(BuildContext context) {
-    final store = PosStore.instance;
-
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
         title: Text(
           'Daftar Pesanan',
-          textAlign: TextAlign.left,
           style: GoogleFonts.poppins(
               color: AppColors.blueColor,
-              fontWeight: FontWeight.w600,
-              fontSize: 14,
-            ),         
+              fontWeight: FontWeight.w600,                 
+              fontSize: 14,               
           ),
-        centerTitle: false,
+        ),        
+        backgroundColor: Colors.white,
       ),
-
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) {
-          final items = store.cartItems;
+      body: Consumer<CartProvider>(
+        builder: (context, provider, _) {
+          final items = provider.cartItems;
 
           if (items.isEmpty) {
             return const Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.remove_shopping_cart, size: 64, color: Colors.grey),
-                  SizedBox(height: 12),
-                  Text(
-                    'Keranjang belanja masih kosong',
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
-                  ),
-                ],
+              child: Text(
+                'Keranjang belanja masih kosong.',
+                style: TextStyle(color: Colors.grey, fontSize: 15),
               ),
             );
           }
 
           return Column(
             children: [
-              //** Daftar Item Pesanan */
+              //** Daftar Barang (ListView) */
               Expanded(
                 child: ListView.builder(
                   padding: const EdgeInsets.all(12),
@@ -285,6 +269,7 @@ class CartPage extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final item = items[index];
                     return Card(
+                      color: Colors.white,
                       margin: const EdgeInsets.only(bottom: 10),
                       child: Padding(
                         padding: const EdgeInsets.all(10),
@@ -298,21 +283,21 @@ class CartPage extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(8),
                                   child: Image.network(
                                     item.product.image,
-                                    width: 64,
-                                    height: 64,
+                                    width: 60,
+                                    height: 60,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => Container(
-                                      width: 64,
-                                      height: 64,
-                                      color: Colors.teal.shade50,
+                                    errorBuilder: (_, __, ___) => Container(
+                                      width: 60,
+                                      height: 60,
+                                      color: Colors.blue.shade50,
                                       child: const Icon(
                                         Icons.medication,
-                                        color: Colors.teal,
+                                        color: Colors.blue,
                                       ),
                                     ),
                                   ),
                                 ),
-                                const SizedBox(width: 12),
+                                const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
@@ -322,15 +307,15 @@ class CartPage extends StatelessWidget {
                                         item.product.name,
                                         style: const TextStyle(
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 15,
+                                          fontSize: 14.5,
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
+                                      const SizedBox(height: 2),
                                       Text(
-                                        'Harga satuan: ${formatRupiah(item.product.price)}',
+                                        'SKU: ${item.product.sku} • ${formatRupiah(item.product.price)}',
                                         style: const TextStyle(
                                           color: Colors.grey,
-                                          fontSize: 13,
+                                          fontSize: 12.5,
                                         ),
                                       ),
                                       if (item.note.isNotEmpty) ...[
@@ -340,7 +325,7 @@ class CartPage extends StatelessWidget {
                                           style: const TextStyle(
                                             fontSize: 12,
                                             fontStyle: FontStyle.italic,
-                                            color: Colors.teal,
+                                            color: Colors.blue,
                                           ),
                                         ),
                                       ],
@@ -348,17 +333,16 @@ class CartPage extends StatelessWidget {
                                   ),
                                 ),
                                 IconButton(
-                                  tooltip: 'Hapus item',
                                   icon: const Icon(
                                     Icons.delete_outline,
                                     color: Colors.red,
                                   ),
                                   onPressed: () =>
-                                      store.removeItem(item.product.id),
+                                      provider.removeItem(item.product.id),
                                 ),
                               ],
                             ),
-                            const Divider(height: 16),
+                            const Divider(height: 14),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -375,8 +359,8 @@ class CartPage extends StatelessWidget {
                                   children: [
                                     IconButton.filledTonal(
                                       visualDensity: VisualDensity.compact,
-                                      onPressed: () =>
-                                          store.decrementProduct(item.product.id),
+                                      onPressed: () => provider
+                                          .decrementQuantity(item.product.id),
                                       icon: const Icon(Icons.remove, size: 18),
                                     ),
                                     Padding(
@@ -393,8 +377,8 @@ class CartPage extends StatelessWidget {
                                     ),
                                     IconButton.filled(
                                       visualDensity: VisualDensity.compact,
-                                      onPressed: () =>
-                                          store.addProduct(item.product),
+                                      onPressed: () => provider
+                                          .incrementQuantity(item.product.id),
                                       icon: const Icon(Icons.add, size: 18),
                                     ),
                                   ],
@@ -413,38 +397,32 @@ class CartPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerLow,
+                  color: Colors.white,
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(16),
                   ),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 8,
-                      offset: Offset(0, -2),
-                    ),
-                  ],
+                  border: Border.all(color: const Color(0xFFD0D5DD)),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _SummaryRow(
+                    _RowSummary(
                       label: 'Jumlah Pesanan',
-                      value: '${store.totalItemCount} item',
+                      value: '${provider.totalItemCount} item',
                     ),
                     const SizedBox(height: 6),
-                    _SummaryRow(
+                    _RowSummary(
                       label: 'Subtotal',
-                      value: formatRupiah(store.subtotal),
+                      value: formatRupiah(provider.totalPrice),
                     ),
                     const SizedBox(height: 6),
-                    _SummaryRow(
+                    _RowSummary(
                       label: 'Pajak (PPN 11%)',
-                      value: formatRupiah(store.tax),
+                      value: formatRupiah(provider.taxAmount),
                     ),
                     const SizedBox(height: 6),
                     InkWell(
-                      onTap: () => _showDiscountDialog(context),
+                      onTap: () => _showDiscountDialog(context, provider),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Row(
@@ -455,19 +433,19 @@ class CartPage extends StatelessWidget {
                                 Text(
                                   'Diskon',
                                   style: TextStyle(
-                                    decoration: TextDecoration.underline,
-                                    color: Colors.teal,
+                                    color: Colors.blue,
                                     fontWeight: FontWeight.w600,
+                                    decoration: TextDecoration.underline,
                                   ),
                                 ),
                                 SizedBox(width: 4),
-                                Icon(Icons.edit, size: 14, color: Colors.teal),
+                                Icon(Icons.edit, size: 14, color: Colors.blue),
                               ],
                             ),
                             Text(
-                              '- ${formatRupiah(store.discount)}',
+                              '- ${formatRupiah(provider.discountAmount)}',
                               style: const TextStyle(
-                                color: Colors.teal,
+                                color: Colors.blue,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -476,9 +454,12 @@ class CartPage extends StatelessWidget {
                       ),
                     ),
                     const Divider(height: 16),
-                    _SummaryRow(
+                    _RowSummary(
                       label: 'Estimasi Tagihan',
-                      value: formatRupiah(store.estimatedTotal),
+                      value: formatRupiah(
+                        provider.totalAmount,
+                        withCommaDash: true,
+                      ),
                       isBold: true,
                     ),
                     const SizedBox(height: 14),
@@ -487,7 +468,7 @@ class CartPage extends StatelessWidget {
                         Expanded(
                           child: OutlinedButton(
                             onPressed: () {
-                              store.saveTransaction('Draft');
+                              provider.saveTransaction('Draft');
                               Navigator.pop(context);
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
@@ -501,7 +482,7 @@ class CartPage extends StatelessWidget {
                         const SizedBox(width: 8),
                         Expanded(
                           child: OutlinedButton(
-                            onPressed: () => store.clearCart(),
+                            onPressed: () => provider.clearCart(),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.red,
                             ),
@@ -512,7 +493,8 @@ class CartPage extends StatelessWidget {
                         Expanded(
                           flex: 2,
                           child: FilledButton(
-                            onPressed: () => _showCheckoutDialog(context),
+                            onPressed: () =>
+                                _showCheckoutDialog(context, provider),
                             child: const Text('Lanjutkan'),
                           ),
                         ),
@@ -529,12 +511,12 @@ class CartPage extends StatelessWidget {
   }
 }
 
-class _SummaryRow extends StatelessWidget {
+class _RowSummary extends StatelessWidget {
   final String label;
   final String value;
   final bool isBold;
 
-  const _SummaryRow({
+  const _RowSummary({
     required this.label,
     required this.value,
     this.isBold = false,
@@ -545,6 +527,7 @@ class _SummaryRow extends StatelessWidget {
     final style = TextStyle(
       fontSize: isBold ? 16 : 14,
       fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+      color: isBold ? Colors.blue : Colors.black87,
     );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,

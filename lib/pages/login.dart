@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'colors.dart';
-import '../main.dart';
 import 'home.dart';
 import 'catalog.dart';
 import 'history.dart';
 import 'profile.dart';
 import 'register.dart';
-import 'cart.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -65,7 +63,6 @@ class _LoginPageState extends State<LoginPage> {
       );
       
       //** Navigasi ke Halaman Shell (4 Tab) Utama */
-      //** Pada Tugas Sesi 5, Halaman Shell (4 Tab) di tulis di profile.dart */
       Navigator.pushReplacement(
         context, 
         MaterialPageRoute(
@@ -273,17 +270,11 @@ class HalamanLupaPassword extends StatelessWidget {
   }
 }
 
-//** Halaman Shell (4 Tab) Utama                                        */
-//** Pada Tugas Sesi 5, Halaman Shell (4 Tab) di tulis di profile.dart  */
-//** Pada Sesi 6 ini Penulisan lebih distrukturkan, dipindahkan ke login.dart */
-
+//** Halaman Shell (4 Tab) Utama */
 class MainShellPage extends StatefulWidget {
   final String userEmail;
 
-  const MainShellPage({
-    super.key,
-    required this.userEmail,
-  });
+  const MainShellPage({super.key, required this.userEmail});
 
   @override
   State<MainShellPage> createState() => _MainShellPageState();
@@ -292,75 +283,38 @@ class MainShellPage extends StatefulWidget {
 class _MainShellPageState extends State<MainShellPage> {
   int _currentIndex = 0;
 
-  void _pindahKeTab(int index) {
-    setState(() {
-      _currentIndex = index;
-    });
+  void _selectTab(int index) {
+    setState(() => _currentIndex = index);
   }
 
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomePage(
-        userEmail: widget.userEmail,
-        onSelectTab: _pindahKeTab,
-      ),
+      HomePage(userEmail: widget.userEmail, onSelectTab: _selectTab),
       const CatalogPage(),
       const HistoryPage(),
       ProfilePage(userEmail: widget.userEmail),
     ];
 
     return Scaffold(
+      backgroundColor: Colors.white,
       body: IndexedStack(
         index: _currentIndex,
         children: pages,
       ),
-      floatingActionButton: ListenableBuilder(
-        listenable: PosStore.instance,
-        builder: (context, _) {
-          final count = PosStore.instance.totalItemCount;
-          return FloatingActionButton(
-            tooltip: 'Keranjang Belanja',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (context) => const CartPage()),
-              );
-            },
-            child: Badge(
-              isLabelVisible: count > 0,
-              label: Text(
-                '$count',
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              child: const Icon(Icons.shopping_cart),
-            ),
-          );
-        },
-      ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,
         type: BottomNavigationBarType.fixed,
-        onTap: _pindahKeTab,
+        backgroundColor: Colors.white,
+        selectedItemColor: Colors.blue,
+        onTap: _selectTab,
         items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.grid_view),
-            label: 'Catalog',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.history),
-            label: 'History',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Profile',
-          ),
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(icon: Icon(Icons.grid_view), label: 'Catalog'),
+          BottomNavigationBarItem(icon: Icon(Icons.history), label: 'History'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
       ),
     );
-  }
+  } 
 }
